@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  laravel_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: modul_digital_app
+    ports:
+      - "8031:80"
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - mysql_db # Memastikan DB jalan duluan sebelum Laravel
+
+  mysql_db:
+    image: mysql:8.0
+    container_name: modul_digital_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: modul_digital_coding
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes' # Mengizinkan password kosong sesuai .env Anda
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql # Menyimpan data secara persisten
+
+volumes:
+  db_data: # Volume agar data MySQL tidak hilang saat container direstart/dihapus
